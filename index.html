@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Dundies App</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>Dundies Awards 🎖️</h1>
+
+<h2>Crear nueva categoría</h2>
+<input id="catName" placeholder="Nombre de categoría">
+<input id="catDesc" placeholder="Descripción">
+<button onclick="crearCategoria()">Crear</button>
+
+<hr>
+
+<h2>Nominar</h2>
+<select id="categorias"></select>
+<input id="nominado" placeholder="Nominado">
+<input id="comentario" placeholder="Comentario opcional">
+<button onclick="nominar()">Nominar</button>
+
+<script>
+const API = "https://script.google.com/macros/s/AKfycbw9GHYU2gh2IjYeAwn5aUw6u46S6OcmqlkICtl0wUm7Vik86_C1ZamoAxU24XentXe9UA/exec";
+
+async function cargarCategorias() {
+  const res = await fetch(`${API}?action=getCategories`);
+  const data = await res.json();
+  const sel = document.getElementById("categorias");
+  sel.innerHTML = "";
+  data.forEach(row => {
+    const [id, nombre] = row;
+    sel.innerHTML += `<option value="${id}">${nombre}</option>`;
+  });
+}
+
+async function crearCategoria() {
+  const nombre = document.getElementById("catName").value;
+  const descripcion = document.getElementById("catDesc").value;
+  await fetch(API, {
+    method: "POST",
+    body: new URLSearchParams({
+      action: "addCategory",
+      nombre,
+      descripcion
+    })
+  });
+  alert("Categoría creada");
+  cargarCategorias();
+}
+
+async function nominar() {
+  const categoria_id = document.getElementById("categorias").value;
+  const nominado = document.getElementById("nominado").value;
+  const comentario = document.getElementById("comentario").value;
+  
+  await fetch(API, {
+    method: "POST",
+    body: new URLSearchParams({
+      action: "addNomination",
+      categoria_id,
+      nominado,
+      comentario
+    })
+  });
+  alert("Nominación enviada (anónimo)");
+}
+
+cargarCategorias();
+</script>
+
+</body>
+</html>
